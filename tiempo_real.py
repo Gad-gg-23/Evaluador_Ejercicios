@@ -37,19 +37,21 @@ COLOR_ESQUELETO = (255, 200, 0)
 
 def cargar_modelo(ejercicio):
     ruta_modelo = config.RUTA_SALIDAS / f"modelo_{ejercicio}.pt"
-    if not ruta_modelo.exists():
+    if not ruta_modelo.with_name(ruta_modelo.stem + "_binario.pt").exists():
         raise FileNotFoundError(
             f"No existe {ruta_modelo}. Corre primero extraer_caracteristicas.py y entrenar.py "
             f"para '{ejercicio}'."
         )
-    return modelo.ModeloRepeticion.cargar(ruta_modelo)
+    return modelo.ModeloDosEtapas.cargar(ruta_modelo)
 
 
 def clasificar_repeticion(clasificador, frames_rep, ejercicio):
+    """Regresa (texto a mostrar, es_correcto, confianza)."""
     fila = pd.DataFrame([caracteristicas.agregar_repeticion(frames_rep, ejercicio)])
-    probs = clasificador.probabilidades(fila)[0]
-    idx = int(probs.argmax())
-    return clasificador.etiquetas[idx], float(probs[idx])
+    p_correcto, finales, p_error = clasificador.predecir_detalle(fila)
+    if finales[0] == modelo.ETIQUETA_CORRECTO:
+        return "CORRECTO", True, float(p_correcto[0])
+    return f"INCORRECTO: {finales[0]}", False, float(1 - p_correcto[0])
 
 
 def dibujar_esqueleto(frame, landmarks, ancho, alto):
@@ -76,7 +78,7 @@ def main():
     segmentador = segmentacion.SegmentadorRepeticiones(cfg["caida_minima_grados"])
     captura = cv2.VideoCapture(args.camara)
 
-    ultima_etiqueta, ultima_confianza = "-", 0.0
+    ultima_etiqueta, ultima_es_correcta, ultima_confianza = "-", True, 0.0
     contador_reps = 0
     inicio = time.perf_counter()
 
@@ -101,10 +103,11 @@ def main():
                     rep_completa = segmentador.agregar_frame(angulo_rep_actual, senales)
                     if rep_completa is not None and len(rep_completa) >= 3:
                         contador_reps += 1
-                        ultima_etiqueta, ultima_confianza = clasificar_repeticion(clasificador, rep_completa, ejercicio)
+                        ultima_etiqueta, ultima_es_correcta, ultima_confianza = clasificar_repeticion(
+                            clasificador, rep_completa, ejercicio)
                         print(f"Repetición {contador_reps}: {ultima_etiqueta} ({ultima_confianza:.0%})")
 
-            color = COLOR_OK if ultima_etiqueta == "correcto" else COLOR_ERROR
+            color = COLOR_OK if ultima_es_correcta else COLOR_ERROR
             cv2.putText(frame, f"{cfg['nombre_legible']}  |  reps: {contador_reps}", (20, 35),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
             cv2.putText(frame, f"Ultima: {ultima_etiqueta} ({ultima_confianza:.0%})", (20, 70),

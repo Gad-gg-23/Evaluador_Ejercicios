@@ -79,11 +79,15 @@ def cargar_filas_existentes(ejercicio):
         return list(csv.DictReader(f))
 
 
+def etiquetas_a_buscar(ejercicio):
+    # + "incorrecto_generico": videos "bad" del dataset de Mendeley (ver importar_mendeley.py)
+    return config.EJERCICIOS[ejercicio]["etiquetas"] + ["incorrecto_generico"]
+
+
 def personas_locales(ejercicio):
     """Personas de las que SÍ hay videos en esta máquina (carpetas dentro de data/propios/<ejercicio>/*/)."""
-    cfg = config.EJERCICIOS[ejercicio]
     personas = set()
-    for etiqueta in cfg["etiquetas"]:
+    for etiqueta in etiquetas_a_buscar(ejercicio):
         carpeta_etiqueta = config.RUTA_VIDEOS_PROPIOS / ejercicio / etiqueta
         if carpeta_etiqueta.exists():
             personas.update(p.name for p in carpeta_etiqueta.iterdir() if p.is_dir())
@@ -106,10 +110,11 @@ def extraer_ejercicio(ejercicio, detector):
     filas = [f for f in cargar_filas_existentes(ejercicio) if f["persona"] not in personas_propias]
     filas_propias_nuevas = 0
 
-    for etiqueta in cfg["etiquetas"]:
+    for etiqueta in etiquetas_a_buscar(ejercicio):
         carpeta_etiqueta = config.RUTA_VIDEOS_PROPIOS / ejercicio / etiqueta
         if not carpeta_etiqueta.exists():
-            print(f"  (sin carpeta {carpeta_etiqueta}, se omite)")
+            if etiqueta in cfg["etiquetas"]:
+                print(f"  (sin carpeta {carpeta_etiqueta}, se omite)")
             continue
         for carpeta_persona in sorted(p for p in carpeta_etiqueta.iterdir() if p.is_dir()):
             persona = carpeta_persona.name

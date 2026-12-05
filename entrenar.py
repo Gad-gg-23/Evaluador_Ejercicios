@@ -1,13 +1,13 @@
 """
-Entrena el modelo de cada ejercicio (ensamble CNN-1D + MLP, ver modelo.py)
+Entrena el modelo de dos etapas de cada ejercicio (ver modelo.py)
 sobre data/caracteristicas/<ejercicio>.csv y lo guarda en
 salidas/modelo_<ejercicio>.pt.
 
-El modelo que se guarda se entrena con TODAS las repeticiones: es el que se
-usa en tiempo real, y el día de la entrega se prueba con las mismas personas
-del equipo, así que conviene que haya visto a todas. Las métricas honestas
-(sobre series que el modelo NO vio) las calcula evaluar.py con validación
-cruzada agrupada por serie.
+El modelo que se guarda se entrena con TODAS las repeticiones (equipo +
+Mendeley): es el que se usa en tiempo real. Las métricas honestas las
+calcula evaluar.py con validación cruzada agrupada por PERSONA, porque el
+día de la entrega el profe escoge al azar a alguien del grupo que el
+modelo nunca vio.
 
 Uso:
     python entrenar.py                       # los 3 ejercicios
@@ -47,7 +47,8 @@ def cargar_datos(ejercicio):
     if df.empty:
         raise ValueError(f"{ruta_csv} no tiene repeticiones de la versión actual: corre `extraer` primero.")
 
-    desconocidas = set(df["etiqueta"]) - set(config.EJERCICIOS[ejercicio]["etiquetas"])
+    validas = set(config.EJERCICIOS[ejercicio]["etiquetas"]) | {modelo.ETIQUETA_GENERICA}
+    desconocidas = set(df["etiqueta"]) - validas
     if desconocidas:
         print(f"  AVISO: se ignoran etiquetas que no están en config: {sorted(desconocidas)}")
         df = df[~df["etiqueta"].isin(desconocidas)].reset_index(drop=True)
@@ -66,8 +67,7 @@ def entrenar_ejercicio(ejercicio):
     if faltantes:
         print(f"  AVISO: todavía no hay ejemplos de: {sorted(faltantes)}")
 
-    m = modelo.ModeloRepeticion(ejercicio, etiquetas).entrenar(df)
-    acierto_train = (m.predecir(df) == df["etiqueta"].map(etiquetas.index).to_numpy()).mean()
+    m = modelo.ModeloDosEtapas(ejercicio, etiquetas).entrenar(df)
 
     config.RUTA_SALIDAS.mkdir(parents=True, exist_ok=True)
     ruta = config.RUTA_SALIDAS / f"modelo_{ejercicio}.pt"
@@ -75,9 +75,10 @@ def entrenar_ejercicio(ejercicio):
         "repeticiones": len(df), "series": df["serie"].nunique(),
         "personas": sorted(df["persona"].unique()),
     })
-    print(f"  {len(df)} repeticiones, {df['serie'].nunique()} series, personas: {sorted(df['persona'].unique())}")
-    print(f"  exactitud sobre entrenamiento: {acierto_train:.3f} (NO es la métrica a reportar: usa `evaluar`)")
-    print(f"  modelo guardado en {ruta}")
+    externas = df["persona"].str.startswith(config.PREFIJO_MENDELEY)
+    print(f"  {len(df)} repeticiones, {df['serie'].nunique()} series")
+    print(f"  equipo: {sorted(df.loc[~externas, 'persona'].unique())} | personas de Mendeley: {df.loc[externas, 'persona'].nunique()}")
+    print(f"  modelo guardado en {ruta.stem}_binario.pt + {ruta.stem}_error.pt ({config.RUTA_SALIDAS})")
 
 
 def main():

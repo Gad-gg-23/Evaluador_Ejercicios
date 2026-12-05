@@ -156,6 +156,13 @@ WEIGHT_DECAY = 1e-2
 SUAVIZADO_ETIQUETAS = 0.1
 RANDOM_STATE = 42
 
+# Etapa 1 (correcto/incorrecto): se dice "correcto" si su probabilidad es
+# al menos este valor. Subirlo hace al evaluador más exigente.
+UMBRAL_CORRECTO = 0.5
+
+# Personas del dataset público de Mendeley (ver importar_mendeley.py).
+PREFIJO_MENDELEY = "mendeley_"
+
 # Reparto de datos: agrupado por SERIE (video), no por repetición individual:
 # las repeticiones de un mismo video son casi idénticas, así que si quedaran
 # a la vez en train y en prueba las métricas saldrían infladas. Se agrupa por

@@ -1,10 +1,34 @@
+sentadillas - personas no vistas
+
+ETAPA 1: correcto vs incorrecto (todas las repeticiones)
+              precision    recall  f1-score   support
+
+    correcto      0.548     0.536     0.542       457
+  incorrecto      0.686     0.697     0.692       666
+
+    accuracy                          0.631      1123
+   macro avg      0.617     0.616     0.617      1123
+weighted avg      0.630     0.631     0.631      1123
+
+F1 macro etapa 1: total 0.617 | equipo 0.556 | Mendeley 0.604
+
+Etapa 1 por integrante del equipo:
+  Gadiel     F1 = 0.391  exactitud = 0.559  (59 reps)
+  bruno      F1 = 0.654  exactitud = 0.794  (63 reps)
+  diego      F1 = 0.655  exactitud = 0.681  (69 reps)
+  gio        F1 = 0.413  exactitud = 0.705  (44 reps)
+  miguel     F1 = 0.530  exactitud = 0.679  (156 reps)
+
+RESULTADO FINAL (correcto o qué error) - repeticiones del equipo
                       precision    recall  f1-score   support
 
-            correcto      0.558     0.586     0.571        99
- no_bajar_suficiente      0.780     0.709     0.743       110
-inclinarse_demasiado      0.908     0.823     0.863        96
-  talones_levantados      0.560     0.651     0.602        86
+            correcto      0.349     0.293     0.319        99
+ no_bajar_suficiente      0.569     0.600     0.584       110
+inclinarse_demasiado      0.631     0.427     0.509        96
+  talones_levantados      0.378     0.558     0.451        86
 
-            accuracy                          0.693       391
-           macro avg      0.701     0.692     0.695       391
-        weighted avg      0.707     0.693     0.698       391
+            accuracy                          0.471       391
+           macro avg      0.482     0.470     0.466       391
+        weighted avg      0.487     0.471     0.469       391
+
+F1 macro final (equipo): 0.466

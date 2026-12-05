@@ -146,6 +146,13 @@ git pull                                                   # trae las caracterí
 .venv\Scripts\python Evaluador_Ejercicios.py evaluar       # revisa métricas y matriz de confusión en salidas/
 ```
 
+> **Filas `mendeley_sNNN` en el CSV:** son 25 personas de un dataset
+> público (ver README) que se agregaron para que el modelo funcione con
+> gente que nunca vio, porque el profe va a escoger a alguien del grupo al
+> azar. No las borres. Tu `extraer` las conserva solo, igual que las de tus
+> compañeros. `evaluar` tarda más que antes (~10 min por ejercicio) porque
+> entrena 5 modelos dejando fuera personas.
+
 > **Versión 2 de las características (noviembre 2026):** se corrigieron
 > varias señales (ver README). Si `entrenar` dice *"se ignoran N filas
 > extraídas con una versión anterior… Tienen que volver a correr

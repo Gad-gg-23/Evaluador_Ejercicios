@@ -21,6 +21,8 @@ guardar/cargar), así entrenar.py, evaluar.py y tiempo_real.py no repiten
 esa lógica.
 """
 
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -152,4 +154,60 @@ class ModeloRepeticion:
             red.load_state_dict(estado)
             red.eval()
         m.metadatos = p.get("metadatos", {})
+        return m
+
+
+ETIQUETA_CORRECTO = "correcto"
+ETIQUETA_INCORRECTO = "incorrecto"
+ETIQUETA_GENERICA = "incorrecto_generico"  # "bad" de Mendeley: incorrecto, pero sin decir qué error
+
+
+class ModeloDosEtapas:
+    """
+    Etapa 1 (la que se evalúa en la entrega): ¿correcto o incorrecto?
+        Se entrena con TODAS las repeticiones: equipo + Mendeley (26 personas
+        más), así aprende a generalizar a alguien que nunca vio.
+    Etapa 2: si es incorrecto, ¿qué error del póster?
+        Se entrena solo con las repeticiones del equipo que tienen un error
+        específico (Mendeley no trae ese detalle).
+    """
+
+    def __init__(self, ejercicio, etiquetas):
+        self.ejercicio = ejercicio
+        self.etiquetas = list(etiquetas)  # las del póster: correcto + errores
+        self.errores = [e for e in self.etiquetas if e != ETIQUETA_CORRECTO]
+        self.binario = ModeloRepeticion(ejercicio, [ETIQUETA_CORRECTO, ETIQUETA_INCORRECTO])
+        self.tipo_error = ModeloRepeticion(ejercicio, self.errores)
+
+    @staticmethod
+    def a_binario(etiquetas):
+        return etiquetas.where(etiquetas == ETIQUETA_CORRECTO, ETIQUETA_INCORRECTO)
+
+    def entrenar(self, df, semilla=config.RANDOM_STATE):
+        self.binario.entrenar(df.assign(etiqueta=self.a_binario(df["etiqueta"])), semilla)
+        con_error = df[df["etiqueta"].isin(self.errores)]
+        self.tipo_error.entrenar(con_error, semilla)
+        return self
+
+    def predecir_detalle(self, df):
+        """Regresa (prob_correcto, etiqueta_final, prob_del_error) por fila."""
+        p_correcto = self.binario.probabilidades(df)[:, 0]
+        p_error = self.tipo_error.probabilidades(df)
+        idx_error = p_error.argmax(1)
+        finales = [ETIQUETA_CORRECTO if pc >= config.UMBRAL_CORRECTO else self.errores[i]
+                   for pc, i in zip(p_correcto, idx_error)]
+        return p_correcto, finales, p_error.max(1)
+
+    def guardar(self, ruta, metadatos=None):
+        ruta = Path(ruta)
+        self.binario.guardar(ruta.with_name(ruta.stem + "_binario.pt"), metadatos)
+        self.tipo_error.guardar(ruta.with_name(ruta.stem + "_error.pt"), metadatos)
+
+    @classmethod
+    def cargar(cls, ruta):
+        ruta = Path(ruta)
+        binario = ModeloRepeticion.cargar(ruta.with_name(ruta.stem + "_binario.pt"))
+        tipo_error = ModeloRepeticion.cargar(ruta.with_name(ruta.stem + "_error.pt"))
+        m = cls(binario.ejercicio, [ETIQUETA_CORRECTO] + tipo_error.etiquetas)
+        m.binario, m.tipo_error = binario, tipo_error
         return m

@@ -25,13 +25,41 @@ cadera caída, no bajar lo suficiente, codo que se adelanta, etc.).
 4. De cada repetición se sacan dos cosas: un **vector de características
    agregadas** (mínimo, máximo, media y rango de cada señal) y la
    **secuencia** de cada señal remuestreada a 20 puntos (la forma del
-   movimiento, independiente de qué tan rápido se hizo). Un **ensamble por
-   ejercicio** (PyTorch) clasifica la repetición en `correcto` o uno de los
-   errores del póster:
-   - una **CNN-1D híbrida** que convoluciona sobre las secuencias y concatena
-     las agregadas antes de la capa final, y
-   - un **MLP** sobre las agregadas;
-   se promedian sus probabilidades.
+   movimiento, independiente de qué tan rápido se hizo).
+5. Un **modelo de dos etapas por ejercicio** (PyTorch, entrenado desde cero)
+   decide:
+   - **Etapa 1: ¿correcto o incorrecto?** Se entrena con el equipo + 25
+     personas del dataset público de Mendeley, para que funcione con
+     alguien que el modelo nunca vio.
+   - **Etapa 2: si es incorrecto, ¿qué error del póster?** Se entrena con
+     los videos del equipo (Mendeley no trae el error específico).
+
+   Cada etapa es un ensamble de una **CNN-1D híbrida** (convoluciona sobre
+   las secuencias y concatena las agregadas antes de la capa final) y un
+   **MLP** sobre las agregadas; se promedian sus probabilidades.
+
+> **MediaPipe solo se usa para obtener los puntos del cuerpo.** Los ángulos
+> se calculan en `caracteristicas.py` y quien decide correcto/incorrecto es
+> nuestra red, entrenada desde cero con nuestros datos. No se usa ningún
+> clasificador ni API preentrenada para la decisión.
+
+### Resultados finales (personas que el modelo NO vio)
+
+El día de la evaluación el profe escoge al azar a alguien del grupo, así
+que la métrica que importa es con **personas fuera del entrenamiento**: se
+entrena con 4 integrantes + Mendeley y se prueba con el quinto, rotando
+(F1 macro sobre los 5 integrantes):
+
+| Ejercicio | Etapa 1 sin Mendeley | Etapa 1 con Mendeley | Final (qué error) sin → con |
+|---|---|---|---|
+| Lagartijas | 0.77 | **0.78** | 0.65 → **0.67** |
+| Sentadillas | 0.51 | **0.59** | 0.48 → **0.48** |
+| Curl de bíceps | 0.67 | **0.71** | 0.64 → **0.68** |
+
+También se probó usar de Mendeley solo las repeticiones "good" (para no
+mezclar su "bad" genérico): fue peor que usarlo todo (0.76 / 0.56 / 0.64).
+Reportes completos (por persona, matrices de confusión) en `salidas/`,
+generados con `evaluar`.
 
 ### Versión 2 de las características (qué se corrigió y por qué)
 
@@ -50,7 +78,7 @@ se encontraron errores de diseño, no falta de datos:
 Cada fila del CSV lleva `version`; `entrenar` ignora las filas de una
 versión anterior y avisa quién tiene que volver a correr `extraer`.
 
-### Resultados (validación cruzada por serie)
+### Historial: resultados con validación por serie (mismas personas)
 
 Con los videos de Gadiel (antes de que el resto del equipo reextraiga con
 v2), mismas series, misma partición:
@@ -153,14 +181,23 @@ para que quede claro (ver [GUIA_EQUIPO.md](GUIA_EQUIPO.md)). Es más fácil
 de lo que suena: en vez de esperar a cometer el error por accidente,
 cada quien hace el error adrede y lo etiqueta con la carpeta correcta.
 
-Como apoyo opcional (más variedad de cuerpos/cámaras para la clase
-"correcto" y para una clase genérica "algo está mal"), existe un dataset
-público con push-up, sentadilla y curl de bíceps etiquetados "good"/"bad":
-[A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad
-Form Labels](https://data.mendeley.com/datasets/kgbb3yn47p) (Mendeley
-Data, 26 personas, vistas frontal/lateral/diagonal). No sustituye a los
-videos propios con errores específicos, solo los complementa — ver
-`importar_mendeley.py`.
+Para que el modelo no se sobreajuste a los 5 integrantes se agregó un
+dataset público con push-up, sentadilla y curl de bíceps etiquetados
+"good"/"bad", grabados en un gimnasio:
+
+> Sai Prashanth D., Kamath P., Bhandary R., Pai S. A., Pratham P. N.,
+> Advith P., Mashetty A. *A Multi-View Raw Video Dataset of Seven Fitness
+> Exercises with Good/Bad Form Labels*. Mendeley Data, v3.
+> DOI [10.17632/kgbb3yn47p.3](https://doi.org/10.17632/kgbb3yn47p.3).
+> Licencia [CC BY 4.0](http://creativecommons.org/licenses/by/4.0).
+> Cambios: se usa solo la vista lateral; "good" → `correcto`, "bad" →
+> `incorrecto_generico`; de cada video se extraen nuestras
+> características por repetición (no se redistribuyen los videos).
+
+Se usa solo en la etapa 1 (correcto/incorrecto). No sustituye a los videos
+propios con errores específicos, solo los complementa. Ver
+`importar_mendeley.py` (solo una persona del equipo necesita correrlo: las
+filas `mendeley_sNNN` viajan en el CSV).
 
 ## Archivos
 
@@ -171,12 +208,12 @@ videos propios con errores específicos, solo los complementa — ver
 | `pose_utils.py` | Wrapper de MediaPipe Pose (Tasks API) y geometría (ángulos, lado visible, desviaciones con signo). |
 | `caracteristicas.py` | Landmarks de un frame → señales del ejercicio; señales de una repetición → vector agregado. |
 | `segmentacion.py` | Máquina de estados que detecta dónde empieza y termina cada repetición. |
-| `modelo.py` | Ensamble CNN-1D híbrida + MLP (PyTorch): repetición → clase. |
+| `modelo.py` | Modelo de dos etapas (correcto/incorrecto → qué error), cada una ensamble CNN-1D + MLP. |
 | `extraer_caracteristicas.py` | `data/propios/.../*.mp4` → `data/caracteristicas/<ejercicio>.csv` (avisa videos con conteo de repeticiones raro). |
 | `entrenar.py` | Entrena el modelo final de cada ejercicio con todas las repeticiones (lo que usa `tiempo-real`). |
-| `evaluar.py` | Validación cruzada agrupada por serie (o `--por-persona`): reporte por clase y matriz de confusión. |
+| `evaluar.py` | Validación cruzada agrupada por persona (o `--por-serie`): reportes y matrices de confusión. |
 | `tiempo_real.py` | Evaluación en vivo con la webcam. |
-| `importar_mendeley.py` | Importa el dataset de apoyo de Mendeley (manual, ver el propio archivo). |
+| `importar_mendeley.py` | Importa la vista lateral del dataset de Mendeley directo desde su .zip. |
 | `data/propios/<ejercicio>/<etiqueta>/<persona>/` | Videos del equipo (no van a Git, ver `.gitignore`). |
 | `data/caracteristicas/*.csv` | Características ya extraídas, por repetición (sí van a Git, son pequeños). |
 | `salidas/` | Modelos entrenados (`.pt`, pesan poco, sí van a Git), métricas y matrices de confusión. |
@@ -190,8 +227,8 @@ py -3.11 -m venv .venv
 
 .venv\Scripts\python Evaluador_Ejercicios.py extraer                       # videos -> características (CSV)
 .venv\Scripts\python Evaluador_Ejercicios.py entrenar                      # entrena los 3 modelos
-.venv\Scripts\python Evaluador_Ejercicios.py evaluar                       # validación cruzada por serie
-.venv\Scripts\python Evaluador_Ejercicios.py evaluar --por-persona         # deja fuera a una persona a la vez
+.venv\Scripts\python Evaluador_Ejercicios.py evaluar                       # validación con personas no vistas
+.venv\Scripts\python Evaluador_Ejercicios.py evaluar --por-serie           # deja fuera videos (más optimista)
 .venv\Scripts\python Evaluador_Ejercicios.py tiempo-real --ejercicio sentadillas   # webcam en vivo
 ```
 
@@ -206,9 +243,7 @@ No hay notebook de Colab para esta práctica: el modelo entrena sobre un
 puñado de números por repetición — toma segundos en CPU, así que no hace
 falta GPU gratuita ni notebook aparte.
 
-**Cómo se mide**: `entrenar` usa todas las repeticiones porque el día de
-la entrega se prueba con las mismas personas del equipo. Las métricas que
-se reportan salen de `evaluar`, que entrena modelos nuevos dejando fuera
-series completas (videos), así nunca se prueba con un video que el modelo
-ya vio. `--por-persona` mide además qué tan bien generaliza a alguien
-nuevo.
+**Cómo se mide**: `entrenar` usa todas las repeticiones para el modelo
+final. Las métricas que se reportan salen de `evaluar`, que entrena
+modelos nuevos dejando fuera **personas completas**, porque el día de la
+entrega el profe escoge al azar a alguien del grupo.
