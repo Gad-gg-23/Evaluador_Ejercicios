@@ -64,8 +64,29 @@ v2), mismas series, misma partición:
 Modelos comparados sobre v2 (F1 macro): regresión logística, Random
 Forest, Gradient Boosting, MLP, CNN-1D y el ensamble. El ensamble fue el
 único que quedó entre los mejores en los 3 ejercicios (la CNN-1D sola gana
-en lagartijas/sentadillas, el MLP solo en curl). Estas tablas se
-actualizarán cuando el equipo completo reextraiga.
+en lagartijas/sentadillas, el MLP solo en curl).
+
+**Equipo completo (5 personas, v2, diciembre 2026)** — F1 macro:
+
+| Ejercicio | Reps | Por serie (como la entrega) | Persona fuera (LOPO) |
+|---|---|---|---|
+| Lagartijas | 338 | 0.70 | 0.68 |
+| Sentadillas | 391 | 0.70 | 0.51 |
+| Curl de bíceps | 394 | 0.70 | 0.70 |
+
+Por persona (validación por serie):
+
+| | Gadiel | Bruno | Diego | Gio | Miguel |
+|---|---|---|---|---|---|
+| Lagartijas | 0.95 | 0.50 | 0.83 | 0.39 | 0.64 |
+| Sentadillas | 0.76 | 0.78 | 0.64 | 0.41 | 0.73 |
+| Curl | 0.80 | 0.66 | 0.44 | 0.55 | 0.86 |
+
+Las celdas bajas coinciden con videos donde MediaPipe detecta solo 1–2
+repeticiones o donde la repetición "correcta" se parece a un error (ver
+`extraer` → REVISAR). También se probó calibrar por persona (restar la
+mediana de sus repeticiones correctas): +0.00 a +0.04, dentro del ruido,
+así que no se integró.
 
 ### Por qué así y no de otra forma
 

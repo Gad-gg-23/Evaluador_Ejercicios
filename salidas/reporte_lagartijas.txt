@@ -1,10 +1,10 @@
                      precision    recall  f1-score   support
 
-           correcto      1.000     1.000     1.000        11
-       cadera_caida      1.000     1.000     1.000         9
-     cadera_elevada      1.000     1.000     1.000         8
-no_bajar_suficiente      1.000     1.000     1.000        12
+           correcto      0.859     0.675     0.756       117
+       cadera_caida      0.763     0.784     0.773        74
+     cadera_elevada      0.685     0.716     0.700        88
+no_bajar_suficiente      0.500     0.661     0.569        59
 
-           accuracy                          1.000        40
-          macro avg      1.000     1.000     1.000        40
-       weighted avg      1.000     1.000     1.000        40
+           accuracy                          0.707       338
+          macro avg      0.702     0.709     0.700       338
+       weighted avg      0.730     0.707     0.713       338
