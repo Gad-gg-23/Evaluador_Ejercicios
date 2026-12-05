@@ -1,10 +1,10 @@
                          precision    recall  f1-score   support
 
-               correcto      0.500     0.345     0.408        58
-        balancear_torso      0.496     0.836     0.622        73
-       codo_se_adelanta      0.727     0.457     0.561        70
-no_completar_movimiento      0.576     0.523     0.548        65
+               correcto      0.625     0.568     0.595        88
+        balancear_torso      0.640     0.741     0.687       108
+       codo_se_adelanta      0.756     0.660     0.705       103
+no_completar_movimiento      0.778     0.811     0.794        95
 
-               accuracy                          0.553       266
-              macro avg      0.575     0.540     0.535       266
-           weighted avg      0.577     0.553     0.542       266
+               accuracy                          0.698       394
+              macro avg      0.700     0.695     0.695       394
+           weighted avg      0.700     0.698     0.697       394
