@@ -86,6 +86,11 @@ PUNTOS = {
 # pooling: pooling global de la CNN-1D ("avg", "max" o "avgmax"). avg+max
 #   ayudó en lagartijas y curl (errores que duran un instante); en
 #   sentadillas fue mejor solo avg.
+# epocas / semillas: si un ejercicio no los define se usan NUM_EPOCAS y
+#   SEMILLAS_ENSAMBLE. En lagartijas, comparando ambos modelos cada uno con
+#   su mejor umbral, la red original (avg, 150 épocas, 1 semilla) ganó en
+#   todo: 86% de errores detectados / 79% de correctos aceptados contra 83% /
+#   75%. En sentadillas y curl, 40 épocas + 3 semillas quedó igual o mejor.
 # umbral_correcto: la etapa 1 dice "correcto" si P(correcto) >= este valor.
 #   Con 0.5 el modelo era demasiado estricto con personas nuevas (en
 #   sentadillas aceptaba solo el 49% de las repeticiones bien hechas). Se
@@ -114,7 +119,9 @@ EJERCICIOS = {
         "senales_especiales": ["desviacion_cadera"],
         "etiquetas": ["correcto", "cadera_caida", "cadera_elevada", "no_bajar_suficiente"],
         "limites_fisicos": {"codo_min": (30, 180)},
-        "pooling": "avgmax",
+        "pooling": "avg",
+        "epocas": 150,
+        "semillas": 1,
         "umbral_correcto": 0.30,
     },
     "sentadillas": {

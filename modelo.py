@@ -86,7 +86,8 @@ class ModeloRepeticion:
         self.col_seq = caracteristicas.columnas_secuencia(ejercicio)
         self.canales = len(caracteristicas.senales_del_ejercicio(ejercicio))
         self.pooling = config.EJERCICIOS[ejercicio].get("pooling", "avg")
-        self.semillas = config.SEMILLAS_ENSAMBLE
+        self.semillas = config.EJERCICIOS[ejercicio].get("semillas", config.SEMILLAS_ENSAMBLE)
+        self.epocas = config.EJERCICIOS[ejercicio].get("epocas", config.NUM_EPOCAS)
         self.redes = []
         self.epocas_usadas = []
 
@@ -141,8 +142,8 @@ class ModeloRepeticion:
         self.epocas_usadas = []
         for red in self.redes:
             opt = torch.optim.AdamW(red.parameters(), lr=config.TASA_APRENDIZAJE, weight_decay=config.WEIGHT_DECAY)
-            mejor_f1, mejor_estado, mejor_epoca, sin_mejora = -1.0, None, config.NUM_EPOCAS, 0
-            for epoca in range(config.NUM_EPOCAS):
+            mejor_f1, mejor_estado, mejor_epoca, sin_mejora = -1.0, None, self.epocas, 0
+            for epoca in range(self.epocas):
                 red.train()
                 perm = torch.randperm(len(y), device=config.DISPOSITIVO)
                 for i in range(0, len(y), config.BATCH_SIZE):

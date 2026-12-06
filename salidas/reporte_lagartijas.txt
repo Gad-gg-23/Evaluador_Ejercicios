@@ -3,33 +3,33 @@ lagartijas - personas no vistas
 ETAPA 1: correcto vs incorrecto (todas las repeticiones)
               precision    recall  f1-score   support
 
-    correcto      0.671     0.889     0.765       424
-  incorrecto      0.855     0.600     0.705       462
+    correcto      0.698     0.866     0.773       424
+  incorrecto      0.842     0.656     0.737       462
 
-    accuracy                          0.738       886
-   macro avg      0.763     0.744     0.735       886
-weighted avg      0.767     0.738     0.733       886
+    accuracy                          0.756       886
+   macro avg      0.770     0.761     0.755       886
+weighted avg      0.773     0.756     0.754       886
 
 (umbral correcto = 0.3; recall 'incorrecto' = errores detectados, recall 'correcto' = correctos aceptados)
-F1 macro etapa 1: total 0.735 | equipo 0.783 | Mendeley 0.658
+F1 macro etapa 1: total 0.755 | equipo 0.816 | Mendeley 0.684
 
 Etapa 1 por integrante del equipo:
   Gadiel     F1 = 0.895  exactitud = 0.917  (48 reps)
-  bruno      F1 = 0.719  exactitud = 0.750  (48 reps)
-  diego      F1 = 0.868  exactitud = 0.891  (55 reps)
+  bruno      F1 = 0.758  exactitud = 0.771  (48 reps)
+  diego      F1 = 0.843  exactitud = 0.873  (55 reps)
   gio        F1 = 0.734  exactitud = 0.833  (18 reps)
-  miguel     F1 = 0.741  exactitud = 0.750  (152 reps)
+  miguel     F1 = 0.806  exactitud = 0.816  (152 reps)
 
 RESULTADO FINAL (correcto o qué error) - repeticiones del equipo
                      precision    recall  f1-score   support
 
-           correcto      0.681     0.752     0.715       105
-       cadera_caida      0.857     0.761     0.806        71
-     cadera_elevada      0.774     0.739     0.756        88
-no_bajar_suficiente      0.362     0.368     0.365        57
+           correcto      0.728     0.790     0.758       105
+       cadera_caida      0.786     0.775     0.780        71
+     cadera_elevada      0.750     0.750     0.750        88
+no_bajar_suficiente      0.510     0.439     0.472        57
 
-           accuracy                          0.682       321
-          macro avg      0.669     0.655     0.660       321
-       weighted avg      0.689     0.682     0.684       321
+           accuracy                          0.713       321
+          macro avg      0.693     0.688     0.690       321
+       weighted avg      0.708     0.713     0.710       321
 
-F1 macro final (equipo): 0.660
+F1 macro final (equipo): 0.690
