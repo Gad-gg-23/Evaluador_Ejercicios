@@ -76,6 +76,18 @@ PUNTOS = {
 #   póster. Deben coincidir exactamente con los nombres de carpeta en
 #   data/propios/<ejercicio>/.
 
+# senales_relativas: señales que se miden RESPECTO AL INICIO/FIN de la
+#   repetición (la persona de pie), no en valor absoluto. El "cero" del talón
+#   cambia con el ángulo de la cámara y con dónde ubica MediaPipe el pie (con
+#   el pie plano a una persona le daba -0.10 y a otra +0.07), así que el talón
+#   levantado de uno se veía igual que el talón plano de otro. Medido relativo,
+#   cada quien tiene su propio cero. En sentadillas, con personas no vistas:
+#   F1 correcto/incorrecto 0.55 -> 0.69 (ver README).
+# limites_fisicos: rangos físicamente posibles. Una repetición fuera de rango
+#   (p. ej. rodilla a 30 grados en una sentadilla) es un error de MediaPipe
+#   (confundió un lado con otro, la cámara no estaba de lado, algo tapaba el
+#   cuerpo): no se usa para entrenar, y en vivo se avisa en vez de clasificar.
+
 # Nota: la clasificación correcto/error la hace la red entrenada (modelo.py) a
 # partir de las características agregadas de cada repetición -- no hay reglas de
 # umbral fijo tipo "si el ángulo mínimo es mayor a X, es error Y". El único
@@ -93,6 +105,7 @@ EJERCICIOS = {
         },
         "senales_especiales": ["desviacion_cadera"],
         "etiquetas": ["correcto", "cadera_caida", "cadera_elevada", "no_bajar_suficiente"],
+        "limites_fisicos": {"codo_min": (30, 180)},
     },
     "sentadillas": {
         "nombre_legible": "Sentadillas",
@@ -102,7 +115,9 @@ EJERCICIOS = {
             "rodilla": ("cadera", "rodilla", "tobillo"),
         },
         "senales_especiales": ["inclinacion_tronco", "elevacion_talon"],
+        "senales_relativas": ["elevacion_talon"],
         "etiquetas": ["correcto", "no_bajar_suficiente", "inclinarse_demasiado", "talones_levantados"],
+        "limites_fisicos": {"rodilla_min": (40, 180)},
         # "rodillas hacia adentro" del póster requiere toma FRONTAL (valgo de rodilla no se
         # ve en vista lateral) y queda fuera de esta primera versión -- ver README, sección
         # "Decisiones y limitaciones".
@@ -116,6 +131,7 @@ EJERCICIOS = {
         },
         "senales_especiales": ["inclinacion_tronco", "codo_x_norm"],
         "etiquetas": ["correcto", "balancear_torso", "codo_se_adelanta", "no_completar_movimiento"],
+        "limites_fisicos": {"codo_min": (20, 180)},
     },
 }
 

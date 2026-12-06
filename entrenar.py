@@ -53,6 +53,15 @@ def cargar_datos(ejercicio):
         print(f"  AVISO: se ignoran etiquetas que no están en config: {sorted(desconocidas)}")
         df = df[~df["etiqueta"].isin(desconocidas)].reset_index(drop=True)
 
+    imposibles = caracteristicas.fuera_de_limites(df, ejercicio)
+    if imposibles.any():
+        conteo = df[imposibles].groupby("persona").size().to_dict()
+        print(f"  Filtro de calidad: se descartan {int(imposibles.sum())} repeticiones con ángulos "
+              f"imposibles (error de MediaPipe): {conteo}")
+        df = df[~imposibles].reset_index(drop=True)
+
+    df = caracteristicas.hacer_relativas(df, ejercicio)
+
     # una "serie" = un video concreto de una persona con una etiqueta
     df["serie"] = df["persona"] + "/" + df["etiqueta"] + "/" + df["video"].astype(str)
     return df

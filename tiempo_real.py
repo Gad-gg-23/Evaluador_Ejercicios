@@ -48,6 +48,9 @@ def cargar_modelo(ejercicio):
 def clasificar_repeticion(clasificador, frames_rep, ejercicio):
     """Regresa (texto a mostrar, es_correcto, confianza)."""
     fila = pd.DataFrame([caracteristicas.agregar_repeticion(frames_rep, ejercicio)])
+    if caracteristicas.fuera_de_limites(fila, ejercicio)[0]:
+        return "NO VALIDA: acomoda la camara (de lado, cuerpo completo)", False, 0.0
+    fila = caracteristicas.hacer_relativas(fila, ejercicio)
     p_correcto, finales, p_error = clasificador.predecir_detalle(fila)
     if finales[0] == modelo.ETIQUETA_CORRECTO:
         return "CORRECTO", True, float(p_correcto[0])

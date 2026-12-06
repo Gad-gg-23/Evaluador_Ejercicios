@@ -58,6 +58,35 @@ entrena con 4 integrantes + Mendeley y se prueba con el quinto, rotando
 
 También se probó usar de Mendeley solo las repeticiones "good" (para no
 mezclar su "bad" genérico): fue peor que usarlo todo (0.76 / 0.56 / 0.64).
+
+**Mejoras posteriores** (diciembre 2026). Se evaluaron igual: equipo + Mendeley, con personas
+no vistas. F1 macro sobre los 5 integrantes:
+
+| Ejercicio | Etapa 1 antes | Etapa 1 ahora | Final antes → ahora |
+|---|---|---|---|
+| Lagartijas | 0.77 | **0.81** | 0.67 → 0.67 |
+| Sentadillas | 0.56 | **0.71** | 0.47 → **0.60** |
+| Curl de bíceps | 0.74 | 0.73 | 0.70 → 0.68 |
+
+1. **Talón relativo** (sentadillas). Una visualización con PCA mostró que
+   las sentadillas *correctas* de una persona caían lejos de las de los
+   demás. La causa era el "cero" del talón: con el pie plano, a una
+   persona le daba −0.10 y a otra +0.07, según la cámara. Ahora el talón
+   se mide respecto al inicio y al fin de la repetición (de pie), ver
+   `caracteristicas.hacer_relativas`. Con esto, la persona más afectada
+   pasó de F1 0.35 a 0.94. Se probó hacer relativas también las demás
+   señales: en sentadillas quedó peor que solo el talón (0.65 contra
+   0.69), y en curl no cambió (0.68 contra 0.69).
+2. **Filtro de calidad**: se descartan repeticiones con ángulos
+   físicamente imposibles (rodilla < 40° en sentadilla, codo < 30° en
+   lagartija o < 20° en curl), que son errores de MediaPipe. Eran 164 de
+   ~2,950. En vivo, en vez de clasificarlas, se pide acomodar la cámara.
+3. **Intentos que no ayudaron** (no se integraron):
+   - *Aumentación de datos* sobre las secuencias (deformar el ritmo,
+     escalar y desplazar señales, ruido): lagartijas 0.78 → 0.79,
+     sentadillas 0.59 → 0.57.
+   - *Calibración por persona* (restar la mediana de sus repeticiones
+     correctas): entre +0.00 y +0.04, dentro del ruido.
 Reportes completos (por persona, matrices de confusión) en `salidas/`,
 generados con `evaluar`.
 

@@ -116,3 +116,36 @@ def columnas_caracteristicas(ejercicio):
 def columnas_secuencia(ejercicio):
     """Columnas de la secuencia remuestreada, agrupadas por señal (señal-major)."""
     return [f"seq_{s}_{i}" for s in senales_del_ejercicio(ejercicio) for i in range(config.PUNTOS_SECUENCIA)]
+
+
+def hacer_relativas(df, ejercicio):
+    """
+    Pasa las señales de cfg["senales_relativas"] a valores RELATIVOS al inicio/fin
+    de la repetición (de pie): secuencia - promedio de sus 2 primeros y 2 últimos
+    puntos, y recalcula min/max/media desde esa secuencia (el rango no cambia).
+
+    Se aplica sobre el DataFrame ya extraído (entrenar.cargar_datos) y sobre la
+    repetición en vivo (tiempo_real), con la misma función, así que entrenamiento
+    e inferencia ven exactamente lo mismo. No requiere volver a correr `extraer`.
+    """
+    senales = config.EJERCICIOS[ejercicio].get("senales_relativas", [])
+    if not senales:
+        return df
+    df = df.copy()
+    for s in senales:
+        cols = [f"seq_{s}_{i}" for i in range(config.PUNTOS_SECUENCIA)]
+        seq = df[cols].to_numpy(dtype="float64")
+        base = (seq[:, :2].mean(1) + seq[:, -2:].mean(1)) / 2
+        rel = seq - base[:, None]
+        df[cols] = rel
+        df[f"{s}_min"], df[f"{s}_max"], df[f"{s}_media"] = rel.min(1), rel.max(1), rel.mean(1)
+    return df
+
+
+def fuera_de_limites(df, ejercicio):
+    """Máscara booleana: repeticiones con ángulos físicamente imposibles (error de MediaPipe)."""
+    mascara = np.zeros(len(df), dtype=bool)
+    for col, (minimo, maximo) in config.EJERCICIOS[ejercicio].get("limites_fisicos", {}).items():
+        valores = df[col].to_numpy(dtype="float64")
+        mascara |= (valores < minimo) | (valores > maximo) | np.isnan(valores)
+    return mascara
