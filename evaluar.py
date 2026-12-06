@@ -78,7 +78,8 @@ def evaluar_ejercicio(ejercicio, por_serie):
 
     p_correcto, finales = predicciones_cruzadas(df, ejercicio, etiquetas, por_serie)
     bin_real = modelo.ModeloDosEtapas.a_binario(df["etiqueta"]).to_numpy()
-    bin_pred = np.where(p_correcto >= config.UMBRAL_CORRECTO, modelo.ETIQUETA_CORRECTO, modelo.ETIQUETA_INCORRECTO)
+    umbral = config.EJERCICIOS[ejercicio]["umbral_correcto"]
+    bin_pred = np.where(p_correcto >= umbral, modelo.ETIQUETA_CORRECTO, modelo.ETIQUETA_INCORRECTO)
     externas = df["persona"].str.startswith(config.PREFIJO_MENDELEY).to_numpy()
     equipo = ~externas
 
@@ -92,6 +93,7 @@ def evaluar_ejercicio(ejercicio, por_serie):
         "",
         "ETAPA 1: correcto vs incorrecto (todas las repeticiones)",
         rep_bin,
+        f"(umbral correcto = {umbral}; recall 'incorrecto' = errores detectados, recall 'correcto' = correctos aceptados)",
         f"F1 macro etapa 1: total {f1(bin_real, bin_pred):.3f} | "
         f"equipo {f1(bin_real[equipo], bin_pred[equipo]):.3f} | "
         f"Mendeley {f1(bin_real[externas], bin_pred[externas]):.3f}",
@@ -113,6 +115,9 @@ def evaluar_ejercicio(ejercicio, por_serie):
 
     sufijo = "_por_serie" if por_serie else ""
     config.RUTA_SALIDAS.mkdir(parents=True, exist_ok=True)
+    # probabilidades por repetición: permiten estudiar otros umbrales sin reentrenar
+    df[["persona", "etiqueta", "video"]].assign(p_correcto=p_correcto, final=finales).to_csv(
+        config.RUTA_SALIDAS / f"predicciones_{ejercicio}{sufijo}.csv", index=False)
     (config.RUTA_SALIDAS / f"reporte_{ejercicio}{sufijo}.txt").write_text(texto, encoding="utf-8")
     guardar_matriz(bin_real, bin_pred, binarias, f"{ejercicio}: correcto vs incorrecto ({modo})",
                    config.RUTA_SALIDAS / f"matriz_binaria_{ejercicio}{sufijo}.png")

@@ -26,26 +26,40 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
+from sklearn.metrics import f1_score
 
 import caracteristicas
 import config
 
 
 class CNN1DHibrida(nn.Module):
-    def __init__(self, canales, n_agregadas, n_clases):
+    """
+    pooling: "avg" (GlobalAveragePooling: el patrón promedio de la repetición),
+    "max" (GlobalMaxPooling: "el patrón apareció en algún momento", útil para
+    errores que duran un instante) o "avgmax" (ambos concatenados).
+    """
+
+    def __init__(self, canales, n_agregadas, n_clases, pooling="avg"):
         super().__init__()
+        self.pooling = pooling
         self.conv = nn.Sequential(
             nn.Conv1d(canales, 16, 5, padding=2), nn.BatchNorm1d(16), nn.ReLU(),
             nn.Conv1d(16, 32, 5, padding=2), nn.BatchNorm1d(32), nn.ReLU(),
-            nn.AdaptiveAvgPool1d(1), nn.Flatten(),
         )
+        n_conv = 64 if pooling == "avgmax" else 32
         self.cabeza = nn.Sequential(
-            nn.Dropout(config.DROPOUT), nn.Linear(32 + n_agregadas, 32), nn.ReLU(),
+            nn.Dropout(config.DROPOUT), nn.Linear(n_conv + n_agregadas, 32), nn.ReLU(),
             nn.Dropout(config.DROPOUT), nn.Linear(32, n_clases),
         )
 
     def forward(self, secuencia, agregadas):
-        return self.cabeza(torch.cat([self.conv(secuencia), agregadas], dim=1))
+        h = self.conv(secuencia)
+        partes = []
+        if self.pooling in ("avg", "avgmax"):
+            partes.append(h.mean(dim=2))
+        if self.pooling in ("max", "avgmax"):
+            partes.append(h.amax(dim=2))
+        return self.cabeza(torch.cat(partes + [agregadas], dim=1))
 
 
 class MLPAgregadas(nn.Module):
@@ -71,7 +85,10 @@ class ModeloRepeticion:
         self.col_agg = caracteristicas.columnas_caracteristicas(ejercicio)
         self.col_seq = caracteristicas.columnas_secuencia(ejercicio)
         self.canales = len(caracteristicas.senales_del_ejercicio(ejercicio))
+        self.pooling = config.EJERCICIOS[ejercicio].get("pooling", "avg")
+        self.semillas = config.SEMILLAS_ENSAMBLE
         self.redes = []
+        self.epocas_usadas = []
 
     # ---------- preparación ----------
     def _matrices(self, df):
@@ -88,11 +105,17 @@ class ModeloRepeticion:
 
     def _nuevas_redes(self):
         n = len(self.etiquetas)
-        return [CNN1DHibrida(self.canales, len(self.col_agg), n).to(config.DISPOSITIVO),
+        return [CNN1DHibrida(self.canales, len(self.col_agg), n, self.pooling).to(config.DISPOSITIVO),
                 MLPAgregadas(len(self.col_agg), n).to(config.DISPOSITIVO)]
 
     # ---------- entrenamiento ----------
-    def entrenar(self, df, semilla=config.RANDOM_STATE):
+    def entrenar(self, df, semilla=config.RANDOM_STATE, df_val=None):
+        """
+        df_val (opcional): repeticiones de personas que NO están en df. Si se da,
+        se hace early stopping: cada red se queda con los pesos de la época con
+        mejor F1 macro en df_val (y se detiene si no mejora en
+        config.PACIENCIA_EARLY_STOPPING épocas).
+        """
         torch.manual_seed(semilla)
         agg, seq = self._matrices(df)
         self.mu_agg, self.sd_agg = agg.mean(0), agg.std(0) + 1e-6
@@ -106,10 +129,20 @@ class ModeloRepeticion:
         pesos = torch.tensor(len(y) / (len(self.etiquetas) * conteo), dtype=torch.float32, device=config.DISPOSITIVO)
         perdida_fn = nn.CrossEntropyLoss(weight=pesos, label_smoothing=config.SUAVIZADO_ETIQUETAS)
 
-        self.redes = self._nuevas_redes()
+        usar_val = df_val is not None and len(df_val) > 0
+        if usar_val:
+            v_seq, v_agg = self._tensores(df_val)
+            y_val = df_val["etiqueta"].map(self.etiquetas.index).to_numpy()
+
+        self.redes = []
+        for k in range(self.semillas):  # ensamble: mismas redes, distinta inicialización
+            torch.manual_seed(semilla + k)
+            self.redes += self._nuevas_redes()
+        self.epocas_usadas = []
         for red in self.redes:
             opt = torch.optim.AdamW(red.parameters(), lr=config.TASA_APRENDIZAJE, weight_decay=config.WEIGHT_DECAY)
-            for _ in range(config.NUM_EPOCAS):
+            mejor_f1, mejor_estado, mejor_epoca, sin_mejora = -1.0, None, config.NUM_EPOCAS, 0
+            for epoca in range(config.NUM_EPOCAS):
                 red.train()
                 perm = torch.randperm(len(y), device=config.DISPOSITIVO)
                 for i in range(0, len(y), config.BATCH_SIZE):
@@ -119,6 +152,21 @@ class ModeloRepeticion:
                     opt.zero_grad()
                     perdida_fn(red(x_seq[lote], x_agg[lote]), y[lote]).backward()
                     opt.step()
+                if usar_val:
+                    red.eval()
+                    with torch.no_grad():
+                        pred = red(v_seq, v_agg).argmax(1).cpu().numpy()
+                    f1 = f1_score(y_val, pred, average="macro", zero_division=0)
+                    if f1 > mejor_f1:
+                        mejor_f1, mejor_epoca, sin_mejora = f1, epoca + 1, 0
+                        mejor_estado = {k: v.clone() for k, v in red.state_dict().items()}
+                    else:
+                        sin_mejora += 1
+                        if sin_mejora >= config.PACIENCIA_EARLY_STOPPING:
+                            break
+            if usar_val and mejor_estado is not None:
+                red.load_state_dict(mejor_estado)
+            self.epocas_usadas.append(mejor_epoca)
         return self
 
     # ---------- predicción ----------
@@ -138,7 +186,7 @@ class ModeloRepeticion:
             "ejercicio": self.ejercicio, "etiquetas": self.etiquetas,
             "version_caracteristicas": config.VERSION_CARACTERISTICAS,
             "mu_agg": self.mu_agg, "sd_agg": self.sd_agg, "mu_seq": self.mu_seq, "sd_seq": self.sd_seq,
-            "redes": [red.state_dict() for red in self.redes],
+            "redes": [red.state_dict() for red in self.redes], "pooling": self.pooling, "semillas": self.semillas,
             "metadatos": metadatos or {},
         }, ruta)
 
@@ -149,7 +197,9 @@ class ModeloRepeticion:
             raise ValueError(f"{ruta} se entrenó con otra versión de características: vuelve a correr `entrenar`.")
         m = cls(p["ejercicio"], p["etiquetas"])
         m.mu_agg, m.sd_agg, m.mu_seq, m.sd_seq = p["mu_agg"], p["sd_agg"], p["mu_seq"], p["sd_seq"]
-        m.redes = m._nuevas_redes()
+        m.pooling = p.get("pooling", "avg")
+        m.semillas = p.get("semillas", 1)
+        m.redes = [red for _ in range(m.semillas) for red in m._nuevas_redes()]
         for red, estado in zip(m.redes, p["redes"]):
             red.load_state_dict(estado)
             red.eval()
@@ -183,10 +233,11 @@ class ModeloDosEtapas:
     def a_binario(etiquetas):
         return etiquetas.where(etiquetas == ETIQUETA_CORRECTO, ETIQUETA_INCORRECTO)
 
-    def entrenar(self, df, semilla=config.RANDOM_STATE):
-        self.binario.entrenar(df.assign(etiqueta=self.a_binario(df["etiqueta"])), semilla)
-        con_error = df[df["etiqueta"].isin(self.errores)]
-        self.tipo_error.entrenar(con_error, semilla)
+    def entrenar(self, df, semilla=config.RANDOM_STATE, df_val=None):
+        val_bin = None if df_val is None else df_val.assign(etiqueta=self.a_binario(df_val["etiqueta"]))
+        val_err = None if df_val is None else df_val[df_val["etiqueta"].isin(self.errores)]
+        self.binario.entrenar(df.assign(etiqueta=self.a_binario(df["etiqueta"])), semilla, val_bin)
+        self.tipo_error.entrenar(df[df["etiqueta"].isin(self.errores)], semilla, val_err)
         return self
 
     def predecir_detalle(self, df):
@@ -194,7 +245,8 @@ class ModeloDosEtapas:
         p_correcto = self.binario.probabilidades(df)[:, 0]
         p_error = self.tipo_error.probabilidades(df)
         idx_error = p_error.argmax(1)
-        finales = [ETIQUETA_CORRECTO if pc >= config.UMBRAL_CORRECTO else self.errores[i]
+        umbral = config.EJERCICIOS[self.ejercicio]["umbral_correcto"]
+        finales = [ETIQUETA_CORRECTO if pc >= umbral else self.errores[i]
                    for pc, i in zip(p_correcto, idx_error)]
         return p_correcto, finales, p_error.max(1)
 

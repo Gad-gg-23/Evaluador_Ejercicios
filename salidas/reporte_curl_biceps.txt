@@ -3,32 +3,33 @@ curl_biceps - personas no vistas
 ETAPA 1: correcto vs incorrecto (todas las repeticiones)
               precision    recall  f1-score   support
 
-    correcto      0.536     0.730     0.618       278
-  incorrecto      0.833     0.681     0.749       551
+    correcto      0.574     0.612     0.592       278
+  incorrecto      0.797     0.771     0.784       551
 
-    accuracy                          0.697       829
-   macro avg      0.684     0.705     0.684       829
-weighted avg      0.733     0.697     0.705       829
+    accuracy                          0.718       829
+   macro avg      0.686     0.691     0.688       829
+weighted avg      0.723     0.718     0.720       829
 
-F1 macro etapa 1: total 0.684 | equipo 0.725 | Mendeley 0.635
+(umbral correcto = 0.6; recall 'incorrecto' = errores detectados, recall 'correcto' = correctos aceptados)
+F1 macro etapa 1: total 0.688 | equipo 0.761 | Mendeley 0.620
 
 Etapa 1 por integrante del equipo:
-  Gadiel     F1 = 0.676  exactitud = 0.688  (64 reps)
-  bruno      F1 = 0.553  exactitud = 0.559  (68 reps)
-  diego      F1 = 0.567  exactitud = 0.594  (64 reps)
-  gio        F1 = 0.688  exactitud = 0.839  (56 reps)
-  miguel     F1 = 0.954  exactitud = 0.970  (133 reps)
+  Gadiel     F1 = 0.818  exactitud = 0.844  (64 reps)
+  bruno      F1 = 0.684  exactitud = 0.706  (68 reps)
+  diego      F1 = 0.478  exactitud = 0.625  (64 reps)
+  gio        F1 = 0.635  exactitud = 0.821  (56 reps)
+  miguel     F1 = 0.952  exactitud = 0.970  (133 reps)
 
 RESULTADO FINAL (correcto o qué error) - repeticiones del equipo
                          precision    recall  f1-score   support
 
-               correcto      0.490     0.826     0.615        86
-        balancear_torso      0.802     0.709     0.753       103
-       codo_se_adelanta      0.722     0.559     0.630       102
-no_completar_movimiento      0.843     0.628     0.720        94
+               correcto      0.588     0.698     0.638        86
+        balancear_torso      0.776     0.738     0.756       103
+       codo_se_adelanta      0.761     0.814     0.787       102
+no_completar_movimiento      0.842     0.681     0.753        94
 
-               accuracy                          0.675       385
-              macro avg      0.714     0.680     0.679       385
-           weighted avg      0.721     0.675     0.681       385
+               accuracy                          0.735       385
+              macro avg      0.742     0.733     0.734       385
+           weighted avg      0.746     0.735     0.737       385
 
-F1 macro final (equipo): 0.679
+F1 macro final (equipo): 0.734

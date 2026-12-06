@@ -83,6 +83,14 @@ PUNTOS = {
 #   levantado de uno se veía igual que el talón plano de otro. Medido relativo,
 #   cada quien tiene su propio cero. En sentadillas, con personas no vistas:
 #   F1 correcto/incorrecto 0.55 -> 0.69 (ver README).
+# pooling: pooling global de la CNN-1D ("avg", "max" o "avgmax"). avg+max
+#   ayudó en lagartijas y curl (errores que duran un instante); en
+#   sentadillas fue mejor solo avg.
+# umbral_correcto: la etapa 1 dice "correcto" si P(correcto) >= este valor.
+#   Con 0.5 el modelo era demasiado estricto con personas nuevas (en
+#   sentadillas aceptaba solo el 49% de las repeticiones bien hechas). Se
+#   eligió por ejercicio para equilibrar "detecta errores" y "acepta
+#   correctos" (ver README).
 # limites_fisicos: rangos físicamente posibles. Una repetición fuera de rango
 #   (p. ej. rodilla a 30 grados en una sentadilla) es un error de MediaPipe
 #   (confundió un lado con otro, la cámara no estaba de lado, algo tapaba el
@@ -106,6 +114,8 @@ EJERCICIOS = {
         "senales_especiales": ["desviacion_cadera"],
         "etiquetas": ["correcto", "cadera_caida", "cadera_elevada", "no_bajar_suficiente"],
         "limites_fisicos": {"codo_min": (30, 180)},
+        "pooling": "avgmax",
+        "umbral_correcto": 0.30,
     },
     "sentadillas": {
         "nombre_legible": "Sentadillas",
@@ -118,6 +128,8 @@ EJERCICIOS = {
         "senales_relativas": ["elevacion_talon"],
         "etiquetas": ["correcto", "no_bajar_suficiente", "inclinarse_demasiado", "talones_levantados"],
         "limites_fisicos": {"rodilla_min": (40, 180)},
+        "pooling": "avg",
+        "umbral_correcto": 0.45,
         # "rodillas hacia adentro" del póster requiere toma FRONTAL (valgo de rodilla no se
         # ve en vista lateral) y queda fuera de esta primera versión -- ver README, sección
         # "Decisiones y limitaciones".
@@ -132,6 +144,8 @@ EJERCICIOS = {
         "senales_especiales": ["inclinacion_tronco", "codo_x_norm"],
         "etiquetas": ["correcto", "balancear_torso", "codo_se_adelanta", "no_completar_movimiento"],
         "limites_fisicos": {"codo_min": (20, 180)},
+        "pooling": "avgmax",
+        "umbral_correcto": 0.60,
     },
 }
 
@@ -166,15 +180,14 @@ REPS_POR_VIDEO_ESPERADAS = (3, 15)
 CAPAS_OCULTAS = [32, 16]
 DROPOUT = 0.3
 BATCH_SIZE = 32
-NUM_EPOCAS = 150
+NUM_EPOCAS = 40  # early stopping con validación por persona encontró 5-60 épocas óptimas; 150 sobreajustaba
+SEMILLAS_ENSAMBLE = 3  # cada red se entrena 3 veces con distinta inicialización y se promedian
 TASA_APRENDIZAJE = 3e-3
 WEIGHT_DECAY = 1e-2
 SUAVIZADO_ETIQUETAS = 0.1
+PACIENCIA_EARLY_STOPPING = 25  # solo si se entrena con un conjunto de validación (ver modelo.py)
 RANDOM_STATE = 42
 
-# Etapa 1 (correcto/incorrecto): se dice "correcto" si su probabilidad es
-# al menos este valor. Subirlo hace al evaluador más exigente.
-UMBRAL_CORRECTO = 0.5
 
 # Personas del dataset público de Mendeley (ver importar_mendeley.py).
 PREFIJO_MENDELEY = "mendeley_"

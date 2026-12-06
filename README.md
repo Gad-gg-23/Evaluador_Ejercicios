@@ -87,6 +87,31 @@ no vistas. F1 macro sobre los 5 integrantes:
      sentadillas 0.59 → 0.57.
    - *Calibración por persona* (restar la mediana de sus repeticiones
      correctas): entre +0.00 y +0.04, dentro del ruido.
+
+**Ajustes basados en los apuntes del curso** (early stopping, pooling,
+umbral de decisión):
+
+- **Early stopping** con validación por persona encontró que las mejores
+  épocas eran entre 5 y 60, no 150: el modelo sobreajustaba. Se dejaron
+  **40 épocas fijas** y un **ensamble de 3 semillas** (misma red, distinta
+  inicialización, se promedian).
+- **Pooling avg+max** en la CNN para lagartijas y curl: el máximo detecta
+  "el error pasó en algún momento" aunque dure un instante. En sentadillas
+  quedó mejor solo el promedio.
+- **Umbral por ejercicio** ("no todos los errores cuestan igual"). Con 0.5
+  el modelo era demasiado estricto con gente nueva: aceptaba solo el 59%
+  de las lagartijas bien hechas. Se eligió el umbral que equilibra los dos
+  errores, medido con la misma evaluación por persona (`evaluar` guarda
+  `salidas/predicciones_<ejercicio>.csv` para revisar otros umbrales sin
+  reentrenar).
+
+**Resultado final** (los 5 integrantes como personas no vistas):
+
+| Ejercicio | Umbral | Detecta errores | Acepta correctos | F1 etapa 1 | F1 final (qué error) |
+|---|---|---|---|---|---|
+| Lagartijas | 0.30 | 83% | 75% | 0.78 | 0.66 |
+| Sentadillas | 0.45 | 69% | 77% | 0.68 | 0.58 |
+| Curl de bíceps | 0.60 | 86% | 70% | 0.76 | 0.73 |
 Reportes completos (por persona, matrices de confusión) en `salidas/`,
 generados con `evaluar`.
 
