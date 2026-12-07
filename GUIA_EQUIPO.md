@@ -198,10 +198,24 @@ pull para no perder lo que acaba de subir esa persona.
 .venv\Scripts\python Evaluador_Ejercicios.py tiempo-real --ejercicio sentadillas
 ```
 
-Colócate como en tus videos de grabación (vista lateral, cuerpo completo
-en cuadro). La ventana muestra el esqueleto detectado, el contador de
-repeticiones y, al terminar cada una, si salió `correcto` o qué error
-detectó. `q` para salir.
+Colócate como en tus videos de grabación: vista lateral, cuerpo completo
+con los pies y algo de piso, buena luz. La ventana muestra la cámara con
+el esqueleto y, a la derecha, un panel con:
+
+- el resultado de la última repetición en grande (verde = correcto,
+  rojo = el error, gris = NO VÁLIDA si la cámara no te ve bien),
+- la confianza del modelo, los contadores y el historial de repeticiones,
+- una barra con el ángulo en vivo (para ver que sí te está siguiendo),
+- cuántas veces apareció cada error del ejercicio.
+
+| Tecla | Acción |
+|---|---|
+| `1` / `2` / `3` | Cambiar a lagartijas / sentadillas / curl (sin reiniciar el programa) |
+| `R` | Reiniciar contadores |
+| `Q` o `Esc` | Salir (también puedes cerrar la ventana) |
+
+Las teclas funcionan con la **ventana seleccionada** (haz clic sobre ella).
+Para probar sin cámara: `tiempo-real --ejercicio curl_biceps --video rutalideo.mp4`.
 
 ---
 

@@ -277,7 +277,8 @@ filas `mendeley_sNNN` viajan en el CSV).
 | `extraer_caracteristicas.py` | `data/propios/.../*.mp4` → `data/caracteristicas/<ejercicio>.csv` (avisa videos con conteo de repeticiones raro). |
 | `entrenar.py` | Entrena el modelo final de cada ejercicio con todas las repeticiones (lo que usa `tiempo-real`). |
 | `evaluar.py` | Validación cruzada agrupada por persona (o `--por-serie`): reportes y matrices de confusión. |
-| `tiempo_real.py` | Evaluación en vivo con la webcam. |
+| `tiempo_real.py` | Evaluación en vivo con la webcam (o con `--video` para probar con un video grabado). |
+| `interfaz.py` | Interfaz del evaluador en vivo: cámara con esqueleto + panel con resultado, contadores, historial y errores detectados. |
 | `importar_mendeley.py` | Importa la vista lateral del dataset de Mendeley directo desde su .zip. |
 | `data/propios/<ejercicio>/<etiqueta>/<persona>/` | Videos del equipo (no van a Git, ver `.gitignore`). |
 | `data/caracteristicas/*.csv` | Características ya extraídas, por repetición (sí van a Git, son pequeños). |
