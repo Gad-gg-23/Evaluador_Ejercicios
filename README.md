@@ -109,13 +109,16 @@ umbral de decisión):
   `salidas/predicciones_<ejercicio>.csv` para revisar otros umbrales sin
   reentrenar).
 
-**Resultado final** (los 5 integrantes como personas no vistas):
+**Resultado final** (los 5 integrantes como personas no vistas; incluye
+los videos regrabados de Gio, diciembre 6). Umbral elegido con la regla
+"mejor promedio entre detectar errores y aceptar correctos, detectando
+al menos el 70% de los errores":
 
 | Ejercicio | Umbral | Detecta errores | Acepta correctos | F1 etapa 1 | F1 final (qué error) |
 |---|---|---|---|---|---|
-| Lagartijas | 0.30 | 86% | 79% | 0.82 | 0.69 |
-| Sentadillas | 0.45 | 69% | 77% | 0.68 | 0.58 |
-| Curl de bíceps | 0.60 | 86% | 70% | 0.76 | 0.73 |
+| Lagartijas | 0.30 | 84% | 78% | 0.80 | 0.65 |
+| Sentadillas | 0.50 | 75% | 69% | 0.69 | 0.60 |
+| Curl de bíceps | 0.50 | 76% | 79% | 0.72 | 0.68 |
 Reportes completos (por persona, matrices de confusión) en `salidas/`,
 generados con `evaluar`.
 

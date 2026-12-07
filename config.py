@@ -94,8 +94,10 @@ PUNTOS = {
 # umbral_correcto: la etapa 1 dice "correcto" si P(correcto) >= este valor.
 #   Con 0.5 el modelo era demasiado estricto con personas nuevas (en
 #   sentadillas aceptaba solo el 49% de las repeticiones bien hechas). Se
-#   eligió por ejercicio para equilibrar "detecta errores" y "acepta
-#   correctos" (ver README).
+#   eligió por ejercicio con una regla fija: el umbral con mejor promedio
+#   entre "detecta errores" y "acepta correctos", siempre que detecte al
+#   menos el 70% de los errores. Se mide con la evaluación por persona
+#   (salidas/predicciones_<ejercicio>.csv), no hace falta reentrenar.
 # limites_fisicos: rangos físicamente posibles. Una repetición fuera de rango
 #   (p. ej. rodilla a 30 grados en una sentadilla) es un error de MediaPipe
 #   (confundió un lado con otro, la cámara no estaba de lado, algo tapaba el
@@ -136,7 +138,7 @@ EJERCICIOS = {
         "etiquetas": ["correcto", "no_bajar_suficiente", "inclinarse_demasiado", "talones_levantados"],
         "limites_fisicos": {"rodilla_min": (40, 180)},
         "pooling": "avg",
-        "umbral_correcto": 0.45,
+        "umbral_correcto": 0.50,
         # "rodillas hacia adentro" del póster requiere toma FRONTAL (valgo de rodilla no se
         # ve en vista lateral) y queda fuera de esta primera versión -- ver README, sección
         # "Decisiones y limitaciones".
@@ -152,7 +154,7 @@ EJERCICIOS = {
         "etiquetas": ["correcto", "balancear_torso", "codo_se_adelanta", "no_completar_movimiento"],
         "limites_fisicos": {"codo_min": (20, 180)},
         "pooling": "avgmax",
-        "umbral_correcto": 0.60,
+        "umbral_correcto": 0.50,
     },
 }
 

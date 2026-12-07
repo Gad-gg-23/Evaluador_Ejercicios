@@ -45,12 +45,14 @@ def predicciones_cruzadas(df, ejercicio, etiquetas, por_serie=False):
     divisor = StratifiedGroupKFold(PARTICIONES, shuffle=True, random_state=config.RANDOM_STATE)
     p_correcto = np.zeros(len(df))
     finales = np.empty(len(df), dtype=object)
+    errores = np.empty(len(df), dtype=object)
     for i, (idx_train, idx_prueba) in enumerate(divisor.split(df, y_binaria, grupos), 1):
         m = modelo.ModeloDosEtapas(ejercicio, etiquetas).entrenar(df.iloc[idx_train])
         pc, fin, _ = m.predecir_detalle(df.iloc[idx_prueba])
         p_correcto[idx_prueba], finales[idx_prueba] = pc, fin
+        errores[idx_prueba] = [m.errores[i] for i in m.tipo_error.predecir(df.iloc[idx_prueba])]
         print(f"  partición {i}/{PARTICIONES} lista")
-    return p_correcto, finales
+    return p_correcto, finales, errores
 
 
 def guardar_matriz(y, y_pred, etiquetas, titulo, ruta_png):
@@ -76,7 +78,7 @@ def evaluar_ejercicio(ejercicio, por_serie):
         print(f"  Se necesitan al menos {PARTICIONES} personas.")
         return
 
-    p_correcto, finales = predicciones_cruzadas(df, ejercicio, etiquetas, por_serie)
+    p_correcto, finales, errores = predicciones_cruzadas(df, ejercicio, etiquetas, por_serie)
     bin_real = modelo.ModeloDosEtapas.a_binario(df["etiqueta"]).to_numpy()
     umbral = config.EJERCICIOS[ejercicio]["umbral_correcto"]
     bin_pred = np.where(p_correcto >= umbral, modelo.ETIQUETA_CORRECTO, modelo.ETIQUETA_INCORRECTO)
@@ -116,7 +118,7 @@ def evaluar_ejercicio(ejercicio, por_serie):
     sufijo = "_por_serie" if por_serie else ""
     config.RUTA_SALIDAS.mkdir(parents=True, exist_ok=True)
     # probabilidades por repetición: permiten estudiar otros umbrales sin reentrenar
-    df[["persona", "etiqueta", "video"]].assign(p_correcto=p_correcto, final=finales).to_csv(
+    df[["persona", "etiqueta", "video"]].assign(p_correcto=p_correcto, final=finales, error_si_incorrecto=errores).to_csv(
         config.RUTA_SALIDAS / f"predicciones_{ejercicio}{sufijo}.csv", index=False)
     (config.RUTA_SALIDAS / f"reporte_{ejercicio}{sufijo}.txt").write_text(texto, encoding="utf-8")
     guardar_matriz(bin_real, bin_pred, binarias, f"{ejercicio}: correcto vs incorrecto ({modo})",
