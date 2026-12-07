@@ -110,15 +110,19 @@ umbral de decisión):
   reentrenar).
 
 **Resultado final** (los 5 integrantes como personas no vistas; incluye
-los videos regrabados de Gio, diciembre 6). Umbral elegido con la regla
-"mejor promedio entre detectar errores y aceptar correctos, detectando
-al menos el 70% de los errores":
+las regrabaciones de todo el equipo, 7 de diciembre). Umbral elegido con la
+regla "mejor promedio entre detectar errores y aceptar correctos,
+detectando al menos el 70% de los errores":
 
 | Ejercicio | Umbral | Detecta errores | Acepta correctos | F1 etapa 1 | F1 final (qué error) |
 |---|---|---|---|---|---|
-| Lagartijas | 0.30 | 84% | 78% | 0.80 | 0.65 |
-| Sentadillas | 0.50 | 75% | 69% | 0.69 | 0.60 |
-| Curl de bíceps | 0.50 | 76% | 79% | 0.72 | 0.68 |
+| Lagartijas | 0.35 | 91% | 75% | 0.84 | 0.72 |
+| Sentadillas | 0.45 | 70% | 87% | 0.73 | 0.61 |
+| Curl de bíceps | 0.60 | 96% | 75% | 0.87 | 0.83 |
+
+Las regrabaciones de los videos señalados por el análisis por persona
+fueron lo que más subió curl: Bruno pasó de 0.53 a 0.79 y Diego de 0.52 a
+0.70 (F1 cuando el modelo no los había visto).
 Reportes completos (por persona, matrices de confusión) en `salidas/`,
 generados con `evaluar`.
 

@@ -3,33 +3,33 @@ lagartijas - personas no vistas
 ETAPA 1: correcto vs incorrecto (todas las repeticiones)
               precision    recall  f1-score   support
 
-    correcto      0.676     0.885     0.767       444
-  incorrecto      0.851     0.608     0.710       480
+    correcto      0.712     0.835     0.769       436
+  incorrecto      0.816     0.685     0.744       466
 
-    accuracy                          0.741       924
-   macro avg      0.764     0.747     0.738       924
-weighted avg      0.767     0.741     0.737       924
+    accuracy                          0.757       902
+   macro avg      0.764     0.760     0.757       902
+weighted avg      0.766     0.757     0.756       902
 
-(umbral correcto = 0.3; recall 'incorrecto' = errores detectados, recall 'correcto' = correctos aceptados)
-F1 macro etapa 1: total 0.738 | equipo 0.804 | Mendeley 0.648
+(umbral correcto = 0.35; recall 'incorrecto' = errores detectados, recall 'correcto' = correctos aceptados)
+F1 macro etapa 1: total 0.757 | equipo 0.840 | Mendeley 0.672
 
 Etapa 1 por integrante del equipo:
-  Gadiel     F1 = 0.806  exactitud = 0.833  (48 reps)
-  bruno      F1 = 0.798  exactitud = 0.812  (48 reps)
-  diego      F1 = 0.912  exactitud = 0.927  (55 reps)
-  gio        F1 = 0.778  exactitud = 0.804  (56 reps)
-  miguel     F1 = 0.777  exactitud = 0.783  (152 reps)
+  Gadiel     F1 = 0.895  exactitud = 0.917  (48 reps)
+  bruno      F1 = 0.693  exactitud = 0.735  (49 reps)
+  diego      F1 = 0.937  exactitud = 0.945  (55 reps)
+  gio        F1 = 0.738  exactitud = 0.768  (56 reps)
+  miguel     F1 = 0.875  exactitud = 0.884  (129 reps)
 
 RESULTADO FINAL (correcto o qué error) - repeticiones del equipo
                      precision    recall  f1-score   support
 
-           correcto      0.721     0.784     0.751       125
-       cadera_caida      0.792     0.781     0.786        73
-     cadera_elevada      0.731     0.708     0.720        96
-no_bajar_suficiente      0.345     0.308     0.325        65
+           correcto      0.822     0.752     0.786       117
+       cadera_caida      0.730     0.806     0.766        67
+     cadera_elevada      0.813     0.841     0.827        88
+no_bajar_suficiente      0.492     0.492     0.492        65
 
-           accuracy                          0.677       359
-          macro avg      0.647     0.645     0.645       359
-       weighted avg      0.670     0.677     0.673       359
+           accuracy                          0.736       337
+          macro avg      0.714     0.723     0.718       337
+       weighted avg      0.738     0.736     0.736       337
 
-F1 macro final (equipo): 0.645
+F1 macro final (equipo): 0.718

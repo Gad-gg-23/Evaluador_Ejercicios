@@ -124,7 +124,7 @@ EJERCICIOS = {
         "pooling": "avg",
         "epocas": 150,
         "semillas": 1,
-        "umbral_correcto": 0.30,
+        "umbral_correcto": 0.35,
     },
     "sentadillas": {
         "nombre_legible": "Sentadillas",
@@ -138,7 +138,7 @@ EJERCICIOS = {
         "etiquetas": ["correcto", "no_bajar_suficiente", "inclinarse_demasiado", "talones_levantados"],
         "limites_fisicos": {"rodilla_min": (40, 180)},
         "pooling": "avg",
-        "umbral_correcto": 0.50,
+        "umbral_correcto": 0.45,
         # "rodillas hacia adentro" del póster requiere toma FRONTAL (valgo de rodilla no se
         # ve en vista lateral) y queda fuera de esta primera versión -- ver README, sección
         # "Decisiones y limitaciones".
@@ -154,7 +154,7 @@ EJERCICIOS = {
         "etiquetas": ["correcto", "balancear_torso", "codo_se_adelanta", "no_completar_movimiento"],
         "limites_fisicos": {"codo_min": (20, 180)},
         "pooling": "avgmax",
-        "umbral_correcto": 0.50,
+        "umbral_correcto": 0.60,
     },
 }
 
